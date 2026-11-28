@@ -10,6 +10,9 @@ DB_PATH = DATA_DIR / "app.db"
 # 输出尺寸上限，防止恶意超大分辨率撑爆内存
 MAX_OUTPUT_DIM = 10000
 
+# 标题位推荐：搜索区与参与计算的裁图 PNG 最长边上限（像素）
+MAX_RECOMMEND_DIM = 1200
+
 
 def ensure_dirs() -> None:
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)

@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from .database import init_db
-from .routers import crops, images, occlusions
+from .routers import crops, images, occlusions, title_recommendations
 
 
 @asynccontextmanager
@@ -35,6 +35,7 @@ app = FastAPI(
 app.include_router(images.router)
 app.include_router(occlusions.router)
 app.include_router(crops.router)
+app.include_router(title_recommendations.router)
 
 
 @app.get("/", tags=["meta"], summary="服务信息")

@@ -31,6 +31,10 @@ def client(tmp_path, monkeypatch):
     importlib.reload(r_occ)
     import app.routers.crops as r_crops
     importlib.reload(r_crops)
+    import app.routers.title_recommendations as r_title
+    importlib.reload(r_title)
+    import app.title_service as title_service
+    importlib.reload(title_service)
     import app.main as main
     importlib.reload(main)
 

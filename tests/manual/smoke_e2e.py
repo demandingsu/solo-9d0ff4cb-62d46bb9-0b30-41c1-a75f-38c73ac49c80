@@ -110,5 +110,39 @@ states = {x["id"]: x["active"] for x in listing}
 check("裁图列表状态正确", states[banner] is False and states[thumb] is True and states[new_banner] is True,
       str(states))
 
+# 8. 标题位推荐：在缩略图与新横幅上找共用标题位（搜索区取两裁框交集 x=10..49）
+r = c.post(f"/images/{iid}/title-recommendations", json={
+    "crop_ids": [thumb, new_banner],
+    "search_box": {"x": 10, "y": 0, "width": 40, "height": 60},
+    "title_width": 8, "title_height": 6,
+    "subject_boxes": [{"x": 20, "y": 25, "width": 31, "height": 31}],  # 遮挡块 A 当主体避开
+    "min_gray_diff": 100,
+})
+check("标题位推荐 200", r.status_code == 200, r.text)
+rec = r.json()
+check("推荐返回共用标题框与字色",
+      rec["found"] is True and rec["text_color"] in ("black", "white")
+      and rec["title_box"] is not None and rec["min_gray_diff_achieved"] >= 100,
+      str(rec))
+tb = rec["title_box"]
+check("推荐框完整落在两张裁图与搜索区内",
+      tb["x"] >= 10 and tb["y"] >= 0
+      and tb["x"] + tb["width"] <= 50 and tb["y"] + tb["height"] <= 60,
+      str(tb))
+check("推荐框避开主体框",
+      tb["x"] + tb["width"] <= 20 or tb["x"] >= 51
+      or tb["y"] + tb["height"] <= 25 or tb["y"] >= 56,
+      str(tb))
+
+# 9. 停用后的裁图参与推荐 -> 409 且报出失效编号
+r = c.post(f"/images/{iid}/title-recommendations", json={
+    "crop_ids": [thumb, banner],  # banner 已在第 4 步停用
+    "search_box": {"x": 10, "y": 0, "width": 40, "height": 60},
+    "title_width": 8, "title_height": 6, "min_gray_diff": 100,
+})
+check("停用裁图参与推荐返回 409", r.status_code == 409, str(r.status_code))
+check("409 报出失效编号", r.json()["detail"]["inactive_crop_ids"] == [banner],
+      str(r.json()["detail"]))
+
 print("\n", "全部通过" if ok else "存在失败项", sep="")
 sys.exit(0 if ok else 1)
